@@ -1,0 +1,20 @@
+{
+  "replayPolicy": {
+    "maxAttempts": 3,
+    "backoffMs": [1000, 2000, 4000],
+    "timeoutMs": 10000,
+    "redirect": "manual",
+    "retryOnStatuses": [500, 502, 503, 504],
+    "neverRetryErrorCodes": ["SSRF_BLOCKED", "VALIDATION_ERROR"]
+  },
+  "ssePolicy": {
+    "heartbeatIntervalMs": 15000,
+    "replayBufferSize": 50,
+    "headers": {
+      "Content-Type": "text/event-stream",
+      "Cache-Control": "no-cache, no-transform",
+      "Connection": "keep-alive",
+      "X-Accel-Buffering": "no"
+    }
+  }
+}
