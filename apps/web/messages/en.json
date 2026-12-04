@@ -1,0 +1,45 @@
+{
+  "app": {
+    "name": "HookLab",
+    "tagline": "Webhook & API Mock Studio"
+  },
+  "topbar": {
+    "workspace": "Workspace",
+    "roleLabel": "Role",
+    "roles": {
+      "OWNER": "OWNER",
+      "EDITOR": "EDITOR",
+      "VIEWER": "VIEWER"
+    },
+    "language": "Language",
+    "theme": {
+      "toggle": "Toggle theme",
+      "dark": "Dark",
+      "light": "Light"
+    },
+    "status": {
+      "apiOnline": "API Online",
+      "apiOffline": "API Offline",
+      "connecting": "Connecting..."
+    }
+  },
+  "ide": {
+    "sidebar": {
+      "title": "Endpoints",
+      "placeholder": "Endpoint list and Mock Rules shortcuts will appear here in Phase 1."
+    },
+    "stream": {
+      "title": "Live Stream",
+      "placeholder": "Virtualized real-time webhook stream (SSE) will appear here in Phase 1."
+    },
+    "inspector": {
+      "title": "Request Inspector",
+      "tabs": {
+        "body": "Body",
+        "headers": "Headers",
+        "query": "Query"
+      },
+      "placeholder": "Select a captured request to inspect raw payload, headers, and replay logs."
+    }
+  }
+}

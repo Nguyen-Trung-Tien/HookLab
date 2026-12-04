@@ -1,0 +1,40 @@
+import { z } from 'zod';
+
+export const ERROR_CODES = {
+  VALIDATION_ERROR: 'VALIDATION_ERROR',
+  UNAUTHORIZED: 'UNAUTHORIZED',
+  FORBIDDEN: 'FORBIDDEN',
+  NOT_FOUND: 'NOT_FOUND',
+  CONFLICT: 'CONFLICT',
+  ENDPOINT_INACTIVE: 'ENDPOINT_INACTIVE',
+  PAYLOAD_TOO_LARGE: 'PAYLOAD_TOO_LARGE',
+  RATE_LIMIT_EXCEEDED: 'RATE_LIMIT_EXCEEDED',
+  SSRF_BLOCKED: 'SSRF_BLOCKED',
+  REPLAY_TARGET_ERROR: 'REPLAY_TARGET_ERROR',
+  INTERNAL_ERROR: 'INTERNAL_ERROR',
+} as const;
+
+export const ErrorCodeSchema = z.enum([
+  ERROR_CODES.VALIDATION_ERROR,
+  ERROR_CODES.UNAUTHORIZED,
+  ERROR_CODES.FORBIDDEN,
+  ERROR_CODES.NOT_FOUND,
+  ERROR_CODES.CONFLICT,
+  ERROR_CODES.ENDPOINT_INACTIVE,
+  ERROR_CODES.PAYLOAD_TOO_LARGE,
+  ERROR_CODES.RATE_LIMIT_EXCEEDED,
+  ERROR_CODES.SSRF_BLOCKED,
+  ERROR_CODES.REPLAY_TARGET_ERROR,
+  ERROR_CODES.INTERNAL_ERROR,
+]);
+
+export type ErrorCode = (typeof ERROR_CODES)[keyof typeof ERROR_CODES];
+
+export const ApiErrorResponseSchema = z.object({
+  code: ErrorCodeSchema,
+  message: z.string(),
+  details: z.record(z.unknown()).optional(),
+  timestamp: z.string().datetime(),
+});
+
+export type ApiErrorResponse = z.infer<typeof ApiErrorResponseSchema>;

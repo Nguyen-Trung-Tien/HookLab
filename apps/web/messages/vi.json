@@ -1,0 +1,45 @@
+{
+  "app": {
+    "name": "HookLab",
+    "tagline": "Webhook & API Mock Studio"
+  },
+  "topbar": {
+    "workspace": "Không gian",
+    "roleLabel": "Vai trò",
+    "roles": {
+      "OWNER": "OWNER",
+      "EDITOR": "EDITOR",
+      "VIEWER": "VIEWER"
+    },
+    "language": "Ngôn ngữ",
+    "theme": {
+      "toggle": "Đổi giao diện",
+      "dark": "Tối",
+      "light": "Sáng"
+    },
+    "status": {
+      "apiOnline": "API Sẵn sàng",
+      "apiOffline": "API Ngoại tuyến",
+      "connecting": "Đang kết nối..."
+    }
+  },
+  "ide": {
+    "sidebar": {
+      "title": "Endpoints",
+      "placeholder": "Danh sách Endpoint và lối tắt Mock Rules sẽ hiển thị ở Phase 1."
+    },
+    "stream": {
+      "title": "Luồng trực tiếp",
+      "placeholder": "Danh sách webhook real-time (SSE) sẽ hiển thị ở Phase 1."
+    },
+    "inspector": {
+      "title": "Chi tiết Request",
+      "tabs": {
+        "body": "Body",
+        "headers": "Headers",
+        "query": "Query"
+      },
+      "placeholder": "Chọn một request để xem payload gốc, headers và lịch sử replay."
+    }
+  }
+}
