@@ -135,7 +135,7 @@
       "slug": "stripe-webhooks",
       "description": "Nhận sự kiện payment_intent"
     },
-    "slugHint": "3–64 ký tự chữ thường, số hoặc dấu gạch ngang. Dùng tại /m/<slug>.",
+    "slugHint": "3–64 ký tự chữ thường, số hoặc dấu gạch ngang. Dùng tại /m/:slug.",
     "invalidInput": "Vui lòng nhập tên và slug hợp lệ (3–64 ký tự thường, số hoặc gạch ngang).",
     "cancel": "Hủy",
     "submit": "Tạo Endpoint",

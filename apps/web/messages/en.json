@@ -135,7 +135,7 @@
       "slug": "stripe-webhooks",
       "description": "Receives payment_intent events"
     },
-    "slugHint": "3–64 lowercase letters, numbers, or hyphens. Exposed at /m/<slug>.",
+    "slugHint": "3–64 lowercase letters, numbers, or hyphens. Exposed at /m/:slug.",
     "invalidInput": "Please provide a valid name and slug (3–64 lowercase alphanumeric or hyphens).",
     "cancel": "Cancel",
     "submit": "Create Endpoint",
