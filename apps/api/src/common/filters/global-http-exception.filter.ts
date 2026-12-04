@@ -84,6 +84,23 @@ export class GlobalHttpExceptionFilter implements ExceptionFilter {
       };
     }
 
+    if (
+      typeof exception === 'object' &&
+      exception !== null &&
+      'statusCode' in exception &&
+      typeof (exception as { statusCode: unknown }).statusCode === 'number'
+    ) {
+      const fastifyErr = exception as { statusCode: number; message?: string };
+      return {
+        status: fastifyErr.statusCode,
+        body: {
+          code: this.mapStatusToErrorCode(fastifyErr.statusCode),
+          message: fastifyErr.message ?? 'Request error',
+          timestamp,
+        },
+      };
+    }
+
     return {
       status: HttpStatus.INTERNAL_SERVER_ERROR,
       body: {

@@ -1,19 +1,72 @@
 import 'reflect-metadata';
+import { RequestMethod } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { FastifyAdapter, NestFastifyApplication } from '@nestjs/platform-fastify';
+import type { FastifyRequest } from 'fastify';
 import { AppModule } from './app.module';
 import { GlobalHttpExceptionFilter } from './common/filters/global-http-exception.filter';
 import { env } from './config/env';
 
+export interface RawBodyFastifyRequest extends FastifyRequest {
+  rawBody?: string;
+}
+
+const MAX_BODY_BYTES = 1_048_576; // 1MB
+
 async function bootstrap(): Promise<void> {
-  const app = await NestFactory.create<NestFastifyApplication>(
-    AppModule,
-    new FastifyAdapter({
-      bodyLimit: 1_048_576, // 1MB
-    }),
+  const adapter = new FastifyAdapter({
+    bodyLimit: MAX_BODY_BYTES,
+  });
+
+  const fastify = adapter.getInstance();
+
+  // Preserve raw body for /m/:slug/* and avoid rejecting malformed JSON on ingest
+  fastify.removeContentTypeParser('application/json');
+  fastify.addContentTypeParser(
+    'application/json',
+    { parseAs: 'buffer', bodyLimit: MAX_BODY_BYTES },
+    (req: RawBodyFastifyRequest, body: Buffer, done) => {
+      const raw = body.toString('utf8');
+      req.rawBody = raw;
+
+      if (raw.length === 0) {
+        done(null, undefined);
+        return;
+      }
+
+      try {
+        done(null, JSON.parse(raw) as unknown);
+      } catch (err) {
+        if (req.url.startsWith('/m/')) {
+          done(null, null);
+        } else {
+          const syntaxErr = err instanceof Error ? err : new Error('Invalid JSON');
+          done(Object.assign(syntaxErr, { statusCode: 400 }), undefined);
+        }
+      }
+    },
   );
 
-  app.setGlobalPrefix('api');
+  fastify.addContentTypeParser(
+    '*',
+    { parseAs: 'buffer', bodyLimit: MAX_BODY_BYTES },
+    (req: RawBodyFastifyRequest, body: Buffer, done) => {
+      const raw = body.toString('utf8');
+      req.rawBody = raw;
+      done(null, raw);
+    },
+  );
+
+  const app = await NestFactory.create<NestFastifyApplication>(AppModule, adapter, {
+    bodyParser: false,
+  });
+
+  app.setGlobalPrefix('api', {
+    exclude: [
+      { path: 'm/:slug', method: RequestMethod.ALL },
+      { path: 'm/:slug/{*path}', method: RequestMethod.ALL },
+    ],
+  });
   app.useGlobalFilters(new GlobalHttpExceptionFilter());
 
   app.enableCors({
