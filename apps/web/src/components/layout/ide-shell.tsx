@@ -110,7 +110,11 @@ export function IdeShell() {
           <PaneErrorBoundary paneLabel={t('stream.title')} resetKey={selectedEndpointId}>
             <LiveStreamPane
               freshRequestIds={freshRequestIds}
-              onRequestSelect={() => setInspectorOpen(true)}
+              onRequestSelect={() => {
+                if (typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches) {
+                  setInspectorOpen(true);
+                }
+              }}
             />
           </PaneErrorBoundary>
         </section>
@@ -128,7 +132,11 @@ export function IdeShell() {
 
       {/* Mobile Left Sidebar Drawer */}
       <Sheet open={isSidebarOpen} onOpenChange={setSidebarOpen}>
-        <SheetContent side="left" className="w-72 p-0 lg:hidden">
+        <SheetContent
+          side="left"
+          overlayClassName="lg:hidden"
+          className="w-72 p-0 lg:hidden"
+        >
           <SheetTitle className="sr-only">{t('sidebar.title')}</SheetTitle>
           <PaneErrorBoundary paneLabel={t('sidebar.title')}>
             <EndpointSidebar onSelectEndpoint={() => setSidebarOpen(false)} />
@@ -138,7 +146,11 @@ export function IdeShell() {
 
       {/* Mobile Right Inspector Drawer */}
       <Sheet open={isInspectorOpen} onOpenChange={setInspectorOpen}>
-        <SheetContent side="right" className="w-full max-w-full p-0 sm:max-w-lg md:hidden">
+        <SheetContent
+          side="right"
+          overlayClassName="md:hidden"
+          className="w-full max-w-full p-0 sm:max-w-lg md:hidden"
+        >
           <SheetTitle className="sr-only">{t('inspector.title')}</SheetTitle>
           <PaneErrorBoundary
             paneLabel={t('inspector.title')}
