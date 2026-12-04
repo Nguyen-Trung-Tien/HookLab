@@ -58,8 +58,8 @@
       "copyQuickTest": "Chép cURL",
       "loadError": "Không thể tải danh sách request.",
       "filters": {
-        "searchPlaceholder": "Tìm text hoặc key.path=val / {...}",
-        "jsonbHint": "Hỗ trợ tìm text hoặc truy vấn sâu JSONB: data.amount=5000 hoặc {\"event\":\"charge.succeeded\"}",
+        "searchPlaceholder": "Tìm text hoặc key.path=val / '{...}'",
+        "jsonbHint": "Hỗ trợ tìm text hoặc truy vấn sâu JSONB: data.amount=5000 hoặc '{\"event\":\"charge.succeeded\"}'",
         "clearSearch": "Xóa tìm kiếm",
         "methodAll": "Method: Tất cả",
         "statusAll": "Status: Tất cả",

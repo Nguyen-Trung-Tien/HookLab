@@ -58,8 +58,8 @@
       "copyQuickTest": "Copy cURL",
       "loadError": "Failed to load captured requests.",
       "filters": {
-        "searchPlaceholder": "Search text or key.path=val / {...}",
-        "jsonbHint": "Supports text search or JSONB deep query: data.amount=5000 or {\"event\":\"charge.succeeded\"}",
+        "searchPlaceholder": "Search text or key.path=val / '{...}'",
+        "jsonbHint": "Supports text search or JSONB deep query: data.amount=5000 or '{\"event\":\"charge.succeeded\"}'",
         "clearSearch": "Clear search",
         "methodAll": "Method: All",
         "statusAll": "Status: All",
