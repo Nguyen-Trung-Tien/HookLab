@@ -3,9 +3,21 @@
     "name": "HookLab",
     "tagline": "Webhook & API Mock Studio"
   },
+  "common": {
+    "copy": "Copy",
+    "copied": "Copied",
+    "justNow": "just now"
+  },
+  "sse": {
+    "connected": "Live",
+    "connecting": "Connecting",
+    "reconnecting": "Reconnecting",
+    "disconnected": "Offline"
+  },
   "topbar": {
     "workspace": "Workspace",
     "roleLabel": "Role",
+    "openSidebar": "Open endpoints sidebar",
     "roles": {
       "OWNER": "OWNER",
       "EDITOR": "EDITOR",
@@ -26,20 +38,75 @@
   "ide": {
     "sidebar": {
       "title": "Endpoints",
-      "placeholder": "Endpoint list and Mock Rules shortcuts will appear here in Phase 1."
+      "newEndpoint": "New Endpoint",
+      "copyUrl": "Copy Webhook URL",
+      "empty": "No endpoints yet. Create one to start capturing webhooks.",
+      "loadError": "Failed to load endpoints."
     },
     "stream": {
       "title": "Live Stream",
-      "placeholder": "Virtualized real-time webhook stream (SSE) will appear here in Phase 1."
+      "noEndpoint": "Select an endpoint to inspect incoming requests.",
+      "emptyTitle": "Waiting for webhook traffic",
+      "emptyHint": "Send a request to the endpoint URL to see it stream in real time.",
+      "loadError": "Failed to load captured requests."
     },
     "inspector": {
       "title": "Request Inspector",
+      "placeholder": "Select a captured request to inspect overview, headers, and raw/JSON body.",
+      "loadError": "Failed to load request details.",
+      "copyCurl": "Copy cURL",
+      "copyAllHeaders": "Copy JSON",
+      "copyBody": "Copy Body",
+      "wrapOn": "Wrap: On",
+      "wrapOff": "Wrap: Off",
+      "headersTitle": "Request Headers",
+      "headersEmpty": "No headers recorded for this request.",
+      "bodyEmpty": "(empty body)",
       "tabs": {
-        "body": "Body",
+        "overview": "Overview",
         "headers": "Headers",
-        "query": "Query"
+        "body": "Body"
       },
-      "placeholder": "Select a captured request to inspect raw payload, headers, and replay logs."
+      "bodyModes": {
+        "json": "JSON",
+        "raw": "Raw"
+      },
+      "overview": {
+        "status": "Response Status",
+        "latency": "Latency",
+        "size": "Payload Size",
+        "sourceIp": "Source IP",
+        "receivedAt": "Received",
+        "matchedRule": "Matched Rule",
+        "defaultResponse": "Default 200 OK",
+        "queryParams": "Query Parameters",
+        "noQueryParams": "No query parameters."
+      }
     }
+  },
+  "createEndpoint": {
+    "title": "Create Endpoint",
+    "description": "Create a unique webhook URL to capture, inspect, and mock incoming HTTP traffic.",
+    "fields": {
+      "name": "Name",
+      "slug": "Slug",
+      "description": "Description (optional)"
+    },
+    "placeholders": {
+      "name": "Stripe Webhooks",
+      "slug": "stripe-webhooks",
+      "description": "Receives payment_intent events"
+    },
+    "slugHint": "3–64 lowercase letters, numbers, or hyphens. Exposed at /m/<slug>.",
+    "invalidInput": "Please provide a valid name and slug (3–64 lowercase alphanumeric or hyphens).",
+    "cancel": "Cancel",
+    "submit": "Create Endpoint",
+    "creating": "Creating..."
+  },
+  "errors": {
+    "CONFLICT": "An endpoint with this slug already exists.",
+    "FORBIDDEN": "Your current role does not have permission for this action.",
+    "VALIDATION_ERROR": "Invalid input. Please check the fields and try again.",
+    "INTERNAL_ERROR": "An unexpected error occurred. Please try again."
   }
 }

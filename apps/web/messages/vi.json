@@ -3,9 +3,21 @@
     "name": "HookLab",
     "tagline": "Webhook & API Mock Studio"
   },
+  "common": {
+    "copy": "Sao chép",
+    "copied": "Đã chép",
+    "justNow": "vừa xong"
+  },
+  "sse": {
+    "connected": "Trực tiếp",
+    "connecting": "Đang kết nối",
+    "reconnecting": "Đang kết nối lại",
+    "disconnected": "Ngoại tuyến"
+  },
   "topbar": {
     "workspace": "Không gian",
     "roleLabel": "Vai trò",
+    "openSidebar": "Mở danh sách endpoints",
     "roles": {
       "OWNER": "OWNER",
       "EDITOR": "EDITOR",
@@ -26,20 +38,75 @@
   "ide": {
     "sidebar": {
       "title": "Endpoints",
-      "placeholder": "Danh sách Endpoint và lối tắt Mock Rules sẽ hiển thị ở Phase 1."
+      "newEndpoint": "Tạo Endpoint",
+      "copyUrl": "Sao chép URL Webhook",
+      "empty": "Chưa có endpoint nào. Hãy tạo mới để bắt đầu hứng webhook.",
+      "loadError": "Không thể tải danh sách endpoints."
     },
     "stream": {
       "title": "Luồng trực tiếp",
-      "placeholder": "Danh sách webhook real-time (SSE) sẽ hiển thị ở Phase 1."
+      "noEndpoint": "Chọn một endpoint để theo dõi request gửi đến.",
+      "emptyTitle": "Đang chờ lưu lượng webhook",
+      "emptyHint": "Gửi request tới URL của endpoint để xem dữ liệu real-time.",
+      "loadError": "Không thể tải danh sách request."
     },
     "inspector": {
       "title": "Chi tiết Request",
+      "placeholder": "Chọn một request để xem tổng quan, headers và nội dung Raw/JSON.",
+      "loadError": "Không thể tải chi tiết request.",
+      "copyCurl": "Chép cURL",
+      "copyAllHeaders": "Chép JSON",
+      "copyBody": "Chép Body",
+      "wrapOn": "Xuống dòng: Bật",
+      "wrapOff": "Xuống dòng: Tắt",
+      "headersTitle": "Request Headers",
+      "headersEmpty": "Không có header nào được ghi nhận.",
+      "bodyEmpty": "(body trống)",
       "tabs": {
-        "body": "Body",
+        "overview": "Tổng quan",
         "headers": "Headers",
-        "query": "Query"
+        "body": "Body"
       },
-      "placeholder": "Chọn một request để xem payload gốc, headers và lịch sử replay."
+      "bodyModes": {
+        "json": "JSON",
+        "raw": "Raw"
+      },
+      "overview": {
+        "status": "Mã trạng thái",
+        "latency": "Độ trễ",
+        "size": "Kích thước",
+        "sourceIp": "IP nguồn",
+        "receivedAt": "Thời điểm nhận",
+        "matchedRule": "Mock Rule khớp",
+        "defaultResponse": "Mặc định 200 OK",
+        "queryParams": "Tham số Query",
+        "noQueryParams": "Không có tham số query."
+      }
     }
+  },
+  "createEndpoint": {
+    "title": "Tạo Endpoint mới",
+    "description": "Tạo URL webhook riêng để hứng, kiểm tra và giả lập phản hồi HTTP.",
+    "fields": {
+      "name": "Tên hiển thị",
+      "slug": "Slug đường dẫn",
+      "description": "Mô tả (tùy chọn)"
+    },
+    "placeholders": {
+      "name": "Stripe Webhooks",
+      "slug": "stripe-webhooks",
+      "description": "Nhận sự kiện payment_intent"
+    },
+    "slugHint": "3–64 ký tự chữ thường, số hoặc dấu gạch ngang. Dùng tại /m/<slug>.",
+    "invalidInput": "Vui lòng nhập tên và slug hợp lệ (3–64 ký tự thường, số hoặc gạch ngang).",
+    "cancel": "Hủy",
+    "submit": "Tạo Endpoint",
+    "creating": "Đang tạo..."
+  },
+  "errors": {
+    "CONFLICT": "Đã tồn tại endpoint với slug này.",
+    "FORBIDDEN": "Vai trò hiện tại không có quyền thực hiện thao tác này.",
+    "VALIDATION_ERROR": "Dữ liệu không hợp lệ. Vui lòng kiểm tra lại.",
+    "INTERNAL_ERROR": "Đã xảy ra lỗi không mong muốn. Vui lòng thử lại."
   }
 }
