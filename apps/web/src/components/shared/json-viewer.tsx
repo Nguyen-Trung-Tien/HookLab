@@ -72,25 +72,33 @@ export interface JsonViewerProps {
   className?: string;
 }
 
-/**
- * Read-only CodeMirror 6 viewer for JSON and raw payloads with Dark/Light theme sync.
- */
-export function JsonViewer({
+interface CodeMirrorSurfaceProps extends JsonViewerProps {
+  readOnly: boolean;
+  onChange?: (value: string) => void;
+}
+
+function CodeMirrorSurface({
   value,
   mode = 'json',
   wrapLines = true,
+  readOnly,
+  onChange,
   className,
-}: JsonViewerProps) {
+}: CodeMirrorSurfaceProps) {
   const { resolvedTheme } = useTheme();
   const containerRef = React.useRef<HTMLDivElement | null>(null);
   const viewRef = React.useRef<EditorView | null>(null);
   const themeCompartmentRef = React.useRef(new Compartment());
   const languageCompartmentRef = React.useRef(new Compartment());
   const wrapCompartmentRef = React.useRef(new Compartment());
+  const readOnlyCompartmentRef = React.useRef(new Compartment());
+  const onChangeRef = React.useRef(onChange);
+  onChangeRef.current = onChange;
 
   const initialValueRef = React.useRef(value);
   const initialModeRef = React.useRef(mode);
   const initialWrapRef = React.useRef(wrapLines);
+  const initialReadOnlyRef = React.useRef(readOnly);
   const initialThemeRef = React.useRef(resolvedTheme);
 
   React.useEffect(() => {
@@ -100,14 +108,21 @@ export function JsonViewer({
     const state = EditorState.create({
       doc: initialValueRef.current,
       extensions: [
-        EditorState.readOnly.of(true),
-        EditorView.editable.of(false),
+        readOnlyCompartmentRef.current.of([
+          EditorState.readOnly.of(initialReadOnlyRef.current),
+          EditorView.editable.of(!initialReadOnlyRef.current),
+        ]),
         lineNumbers(),
         foldGutter(),
         baseEditorTheme,
         themeCompartmentRef.current.of(isDark ? darkThemeExtension : lightThemeExtension),
         languageCompartmentRef.current.of(initialModeRef.current === 'json' ? json() : []),
         wrapCompartmentRef.current.of(initialWrapRef.current ? EditorView.lineWrapping : []),
+        EditorView.updateListener.of((update) => {
+          if (update.docChanged && onChangeRef.current) {
+            onChangeRef.current(update.state.doc.toString());
+          }
+        }),
       ],
     });
 
@@ -161,13 +176,73 @@ export function JsonViewer({
     });
   }, [wrapLines]);
 
+  React.useEffect(() => {
+    const view = viewRef.current;
+    if (!view) return;
+    view.dispatch({
+      effects: readOnlyCompartmentRef.current.reconfigure([
+        EditorState.readOnly.of(readOnly),
+        EditorView.editable.of(!readOnly),
+      ]),
+    });
+  }, [readOnly]);
+
   return (
     <div
       ref={containerRef}
       className={cn(
         'min-h-[160px] w-full overflow-hidden rounded-md border border-border-subtle bg-surface',
+        !readOnly && 'focus-within:ring-1 focus-within:ring-accent-primary',
         className,
       )}
+    />
+  );
+}
+
+/**
+ * Read-only CodeMirror 6 viewer for JSON and raw payloads with Dark/Light theme sync.
+ */
+export function JsonViewer({
+  value,
+  mode = 'json',
+  wrapLines = true,
+  className,
+}: JsonViewerProps) {
+  return (
+    <CodeMirrorSurface
+      value={value}
+      mode={mode}
+      wrapLines={wrapLines}
+      readOnly
+      className={className}
+    />
+  );
+}
+
+export interface JsonEditorProps extends JsonViewerProps {
+  onChange: (value: string) => void;
+  readOnly?: boolean;
+}
+
+/**
+ * Editable CodeMirror 6 editor for JSON and raw payloads (Mock Rules & Replay).
+ */
+export function JsonEditor({
+  value,
+  onChange,
+  mode = 'json',
+  wrapLines = true,
+  readOnly = false,
+  className,
+}: JsonEditorProps) {
+  return (
+    <CodeMirrorSurface
+      value={value}
+      onChange={onChange}
+      mode={mode}
+      wrapLines={wrapLines}
+      readOnly={readOnly}
+      className={className}
     />
   );
 }

@@ -36,6 +36,10 @@
     }
   },
   "ide": {
+    "rightPane": {
+      "inspector": "Inspector",
+      "mockRules": "Mock Rules"
+    },
     "sidebar": {
       "title": "Endpoints",
       "newEndpoint": "Tạo Endpoint",
@@ -48,13 +52,25 @@
       "noEndpoint": "Chọn một endpoint để theo dõi request gửi đến.",
       "emptyTitle": "Đang chờ lưu lượng webhook",
       "emptyHint": "Gửi request tới URL của endpoint để xem dữ liệu real-time.",
-      "loadError": "Không thể tải danh sách request."
+      "loadError": "Không thể tải danh sách request.",
+      "filters": {
+        "searchPlaceholder": "Tìm text hoặc key.path=val / {...}",
+        "jsonbHint": "Hỗ trợ tìm text hoặc truy vấn sâu JSONB: data.amount=5000 hoặc {\"event\":\"charge.succeeded\"}",
+        "clearSearch": "Xóa tìm kiếm",
+        "methodAll": "Method: Tất cả",
+        "statusAll": "Status: Tất cả",
+        "clearAll": "Đặt lại",
+        "invalidJsonQuery": "Cú pháp JSONB không hợp lệ. Dùng key.path=value hoặc JSON object."
+      }
     },
     "inspector": {
       "title": "Chi tiết Request",
       "placeholder": "Chọn một request để xem tổng quan, headers và nội dung Raw/JSON.",
       "loadError": "Không thể tải chi tiết request.",
       "copyCurl": "Chép cURL",
+      "replay": "Replay",
+      "replayHint": "Gửi lại request (R)",
+      "replayViewerHint": "Xem lịch sử replay (vai trò Viewer không thể gửi)",
       "copyAllHeaders": "Chép JSON",
       "copyBody": "Chép Body",
       "wrapOn": "Xuống dòng: Bật",
@@ -65,7 +81,25 @@
       "tabs": {
         "overview": "Tổng quan",
         "headers": "Headers",
-        "body": "Body"
+        "body": "Body",
+        "diff": "Diff"
+      },
+      "diff": {
+        "noOtherRequests": "Cần ít nhất 2 request trong endpoint này để so sánh Diff.",
+        "compareWith": "So sánh với",
+        "selectPlaceholder": "Chọn request...",
+        "sections": {
+          "body": "Body",
+          "headers": "Headers"
+        },
+        "modes": {
+          "sideBySide": "Song song",
+          "inline": "Nối tiếp"
+        },
+        "baseLabel": "Gốc",
+        "targetLabel": "So sánh",
+        "loadError": "Không thể tải request để so sánh.",
+        "identical": "Không có sự khác biệt giữa hai request."
       },
       "bodyModes": {
         "json": "JSON",
@@ -103,10 +137,73 @@
     "submit": "Tạo Endpoint",
     "creating": "Đang tạo..."
   },
+  "mockRules": {
+    "title": "Mock Rules",
+    "noEndpoint": "Chọn một endpoint để quản lý các quy tắc phản hồi giả lập.",
+    "readOnly": "Chỉ đọc",
+    "newRule": "Tạo Rule",
+    "loadError": "Không thể tải danh sách mock rules.",
+    "emptyTitle": "Chưa có mock rule nào",
+    "emptyHint": "Tạo rule để tùy chỉnh mã trạng thái, headers, JSON body hoặc độ trễ giả lập cho webhook gửi đến.",
+    "toggleActive": "Bật/tắt rule",
+    "editRule": "Sửa rule",
+    "deleteRule": "Xóa rule",
+    "form": {
+      "createTitle": "Tạo Mock Rule mới",
+      "editTitle": "Chỉnh sửa Mock Rule",
+      "description": "Các rule được kiểm tra theo thứ tự priority tăng dần (số nhỏ ưu tiên trước).",
+      "fields": {
+        "name": "Tên Rule",
+        "priority": "Độ ưu tiên (0–9999)",
+        "matchMethod": "Khớp Method",
+        "matchPath": "Khớp Path Pattern (tùy chọn)",
+        "statusCode": "Mã trạng thái trả về",
+        "delayMs": "Độ trễ giả lập (0–10000ms)",
+        "responseHeaders": "Response Headers (JSON)",
+        "responseBody": "Response Body",
+        "isActive": "Kích hoạt rule ngay"
+      },
+      "placeholders": {
+        "name": "Giả lập lỗi 503",
+        "matchPath": "/m/stripe-webhooks/charge"
+      },
+      "anyMethod": "MỌI METHOD",
+      "invalidHeadersJson": "Response Headers phải là một JSON object hợp lệ.",
+      "invalidInput": "Vui lòng kiểm tra lại thông tin (tên, priority 0–9999, status 100–599, delay 0–10000ms).",
+      "cancel": "Hủy",
+      "saving": "Đang lưu...",
+      "saveEdit": "Lưu thay đổi",
+      "submit": "Tạo Rule"
+    }
+  },
+  "replay": {
+    "title": "Replay Request",
+    "viewerNotice": "Vai trò VIEWER chỉ có quyền xem. Hãy chuyển sang OWNER hoặc EDITOR để thực hiện replay.",
+    "fields": {
+      "targetUrl": "Target URL (http/https)",
+      "headers": "Request Headers (JSON)",
+      "body": "Request Body"
+    },
+    "invalidHeadersJson": "Request Headers phải là một JSON object hợp lệ.",
+    "invalidUrl": "Vui lòng nhập Target URL bắt đầu bằng http:// hoặc https://.",
+    "sending": "Đang gửi...",
+    "send": "Gửi Replay",
+    "latestResult": "Kết quả vừa gửi",
+    "metrics": {
+      "latency": "Độ trễ",
+      "attempts": "Số lần thử"
+    },
+    "historyTitle": "Lịch sử Replay",
+    "historyEmpty": "Chưa có lượt replay nào cho request này."
+  },
   "errors": {
     "CONFLICT": "Đã tồn tại endpoint với slug này.",
     "FORBIDDEN": "Vai trò hiện tại không có quyền thực hiện thao tác này.",
     "VALIDATION_ERROR": "Dữ liệu không hợp lệ. Vui lòng kiểm tra lại.",
+    "NOT_FOUND": "Không tìm thấy tài nguyên được yêu cầu.",
+    "SSRF_BLOCKED": "Bị chặn bởi bảo vệ SSRF: URL đích trỏ tới IP nội bộ/loopback/metadata hoặc trả về redirect.",
+    "REPLAY_TARGET_ERROR": "Server đích không phản hồi hoặc quá thời gian chờ sau các lần thử lại.",
+    "RATE_LIMIT_EXCEEDED": "Vượt quá giới hạn tần suất. Vui lòng thử lại sau.",
     "INTERNAL_ERROR": "Đã xảy ra lỗi không mong muốn. Vui lòng thử lại."
   }
 }

@@ -36,6 +36,10 @@
     }
   },
   "ide": {
+    "rightPane": {
+      "inspector": "Inspector",
+      "mockRules": "Mock Rules"
+    },
     "sidebar": {
       "title": "Endpoints",
       "newEndpoint": "New Endpoint",
@@ -48,13 +52,25 @@
       "noEndpoint": "Select an endpoint to inspect incoming requests.",
       "emptyTitle": "Waiting for webhook traffic",
       "emptyHint": "Send a request to the endpoint URL to see it stream in real time.",
-      "loadError": "Failed to load captured requests."
+      "loadError": "Failed to load captured requests.",
+      "filters": {
+        "searchPlaceholder": "Search text or key.path=val / {...}",
+        "jsonbHint": "Supports text search or JSONB deep query: data.amount=5000 or {\"event\":\"charge.succeeded\"}",
+        "clearSearch": "Clear search",
+        "methodAll": "Method: All",
+        "statusAll": "Status: All",
+        "clearAll": "Reset",
+        "invalidJsonQuery": "Invalid JSONB query syntax. Use key.path=value or a valid JSON object."
+      }
     },
     "inspector": {
       "title": "Request Inspector",
       "placeholder": "Select a captured request to inspect overview, headers, and raw/JSON body.",
       "loadError": "Failed to load request details.",
       "copyCurl": "Copy cURL",
+      "replay": "Replay",
+      "replayHint": "Replay request (R)",
+      "replayViewerHint": "View replay history (Viewer role cannot execute)",
       "copyAllHeaders": "Copy JSON",
       "copyBody": "Copy Body",
       "wrapOn": "Wrap: On",
@@ -65,7 +81,25 @@
       "tabs": {
         "overview": "Overview",
         "headers": "Headers",
-        "body": "Body"
+        "body": "Body",
+        "diff": "Diff"
+      },
+      "diff": {
+        "noOtherRequests": "Capture at least two requests on this endpoint to compare diffs.",
+        "compareWith": "Compare with",
+        "selectPlaceholder": "Select a request...",
+        "sections": {
+          "body": "Body",
+          "headers": "Headers"
+        },
+        "modes": {
+          "sideBySide": "Side-by-Side",
+          "inline": "Inline"
+        },
+        "baseLabel": "Base",
+        "targetLabel": "Compared",
+        "loadError": "Failed to load comparison request.",
+        "identical": "No differences found between the two requests."
       },
       "bodyModes": {
         "json": "JSON",
@@ -103,10 +137,73 @@
     "submit": "Create Endpoint",
     "creating": "Creating..."
   },
+  "mockRules": {
+    "title": "Mock Rules",
+    "noEndpoint": "Select an endpoint to manage mock response rules.",
+    "readOnly": "Read-only",
+    "newRule": "New Rule",
+    "loadError": "Failed to load mock rules.",
+    "emptyTitle": "No mock rules configured",
+    "emptyHint": "Create a rule to customize status codes, headers, JSON body, or artificial latency for incoming webhooks.",
+    "toggleActive": "Toggle rule active state",
+    "editRule": "Edit rule",
+    "deleteRule": "Delete rule",
+    "form": {
+      "createTitle": "Create Mock Rule",
+      "editTitle": "Edit Mock Rule",
+      "description": "Rules are evaluated in ascending priority order (lowest number first).",
+      "fields": {
+        "name": "Rule Name",
+        "priority": "Priority (0–9999)",
+        "matchMethod": "Match Method",
+        "matchPath": "Match Path Pattern (optional)",
+        "statusCode": "Response Status",
+        "delayMs": "Artificial Delay (0–10000ms)",
+        "responseHeaders": "Response Headers (JSON)",
+        "responseBody": "Response Body",
+        "isActive": "Rule is active"
+      },
+      "placeholders": {
+        "name": "Simulate 503 Outage",
+        "matchPath": "/m/stripe-webhooks/charge"
+      },
+      "anyMethod": "ANY",
+      "invalidHeadersJson": "Response Headers must be a valid JSON object.",
+      "invalidInput": "Please check rule fields (name, priority 0–9999, status 100–599, delay 0–10000ms).",
+      "cancel": "Cancel",
+      "saving": "Saving...",
+      "saveEdit": "Save Changes",
+      "submit": "Create Rule"
+    }
+  },
+  "replay": {
+    "title": "Replay Request",
+    "viewerNotice": "VIEWER role is read-only. Switch to OWNER or EDITOR to execute replays.",
+    "fields": {
+      "targetUrl": "Target URL (http/https)",
+      "headers": "Request Headers (JSON)",
+      "body": "Request Body"
+    },
+    "invalidHeadersJson": "Request Headers must be a valid JSON object.",
+    "invalidUrl": "Please enter a valid http:// or https:// Target URL.",
+    "sending": "Sending...",
+    "send": "Send Replay",
+    "latestResult": "Latest Result",
+    "metrics": {
+      "latency": "Latency",
+      "attempts": "Attempts"
+    },
+    "historyTitle": "Replay History",
+    "historyEmpty": "No replay attempts recorded for this request yet."
+  },
   "errors": {
     "CONFLICT": "An endpoint with this slug already exists.",
     "FORBIDDEN": "Your current role does not have permission for this action.",
     "VALIDATION_ERROR": "Invalid input. Please check the fields and try again.",
+    "NOT_FOUND": "The requested resource could not be found.",
+    "SSRF_BLOCKED": "Blocked by SSRF protection: target resolves to a private, loopback, or metadata IP, or returned a redirect.",
+    "REPLAY_TARGET_ERROR": "Target server failed to respond or timed out after retries.",
+    "RATE_LIMIT_EXCEEDED": "Rate limit exceeded. Please wait a moment and try again.",
     "INTERNAL_ERROR": "An unexpected error occurred. Please try again."
   }
 }

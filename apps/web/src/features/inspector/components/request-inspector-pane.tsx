@@ -1,9 +1,13 @@
 'use client';
 
 import * as React from 'react';
-import { Terminal } from 'lucide-react';
+import { Play, Terminal } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import type { CapturedRequestDetailDto } from '@hooklab/shared';
+import {
+  type CapturedRequestDetailDto,
+  hasPermission,
+  PERMISSION_ACTIONS,
+} from '@hooklab/shared';
 import { AnimatedTabs, type AnimatedTabOption } from '@/components/motion/animated-tabs';
 import { CopyButton } from '@/components/shared/copy-button';
 import { JsonViewer } from '@/components/shared/json-viewer';
@@ -12,6 +16,7 @@ import { RelativeTime } from '@/components/shared/relative-time';
 import { StatusBadge } from '@/components/shared/status-badge';
 import { Button } from '@/components/ui/button';
 import { webEnv } from '@/config/env';
+import { JsonDiffViewer } from '@/features/inspector/components/json-diff-viewer';
 import { useRequestDetailQuery } from '@/features/inspector/hooks/use-requests';
 import { cn } from '@/lib/utils';
 import { type InspectorTab, useUiStore } from '@/stores/ui-store';
@@ -83,11 +88,15 @@ function resolveBodyContent(
 export function RequestInspectorPane() {
   const t = useTranslations('ide.inspector');
 
+  const demoRole = useUiStore((state) => state.demoRole);
   const selectedRequestId = useUiStore((state) => state.selectedRequestId);
   const activeInspectorTab = useUiStore((state) => state.activeInspectorTab);
   const setActiveInspectorTab = useUiStore((state) => state.setActiveInspectorTab);
   const bodyViewMode = useUiStore((state) => state.bodyViewMode);
   const setBodyViewMode = useUiStore((state) => state.setBodyViewMode);
+  const setReplayDrawerOpen = useUiStore((state) => state.setReplayDrawerOpen);
+
+  const canReplay = hasPermission(demoRole, PERMISSION_ACTIONS.REPLAY_EXECUTE);
 
   const [wrapLines, setWrapLines] = React.useState(true);
   const detailQuery = useRequestDetailQuery(selectedRequestId);
@@ -107,6 +116,7 @@ export function RequestInspectorPane() {
           ) : null,
       },
       { value: 'body', label: t('tabs.body') },
+      { value: 'diff', label: t('tabs.diff') },
     ];
   }, [detailQuery.data, t]);
 
@@ -173,6 +183,22 @@ export function RequestInspectorPane() {
         </div>
 
         <div className="flex items-center gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => setReplayDrawerOpen(true)}
+            title={canReplay ? t('replayHint') : t('replayViewerHint')}
+            className="h-7 gap-1.5 border-border-subtle bg-surface px-2.5 text-xs"
+          >
+            <Play className="h-3 w-3 text-accent-primary" />
+            <span>{t('replay')}</span>
+            {canReplay ? (
+              <kbd className="hidden rounded border border-border-subtle bg-canvas px-1 font-mono text-[10px] text-text-secondary sm:inline">
+                R
+              </kbd>
+            ) : null}
+          </Button>
           <CopyButton
             value={buildCurlCommand(detail)}
             label={t('copyCurl')}
@@ -365,6 +391,8 @@ export function RequestInspectorPane() {
             />
           </div>
         ) : null}
+
+        {activeInspectorTab === 'diff' ? <JsonDiffViewer baseRequest={detail} /> : null}
       </div>
     </div>
   );

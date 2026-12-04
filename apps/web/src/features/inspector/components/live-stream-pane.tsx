@@ -9,7 +9,15 @@ import { MotionItem } from '@/components/motion/motion-item';
 import { MethodBadge } from '@/components/shared/method-badge';
 import { RelativeTime } from '@/components/shared/relative-time';
 import { StatusBadge } from '@/components/shared/status-badge';
-import { useEndpointRequestsQuery } from '@/features/inspector/hooks/use-requests';
+import {
+  isJsonbQueryExpression,
+  StreamSearchBar,
+} from '@/features/inspector/components/stream-search-bar';
+import {
+  type RequestStreamFilters,
+  useEndpointRequestsQuery,
+} from '@/features/inspector/hooks/use-requests';
+import { useKeyboardShortcuts } from '@/hooks/use-keyboard-shortcuts';
 import { cn } from '@/lib/utils';
 import { useUiStore } from '@/stores/ui-store';
 
@@ -23,31 +31,53 @@ function formatBytes(bytes: number): string {
   return `${(bytes / 1024).toFixed(1)} KB`;
 }
 
-function isEditableTarget(target: EventTarget | null): boolean {
-  if (!(target instanceof HTMLElement)) return false;
-  const tagName = target.tagName;
-  if (tagName === 'INPUT' || tagName === 'TEXTAREA' || tagName === 'SELECT') {
-    return true;
-  }
-  if (target.isContentEditable || target.closest('.cm-editor')) {
-    return true;
-  }
-  return false;
-}
-
 export function LiveStreamPane({ freshRequestIds, onRequestSelect }: LiveStreamPaneProps) {
   const t = useTranslations('ide.stream');
   const selectedEndpointId = useUiStore((state) => state.selectedEndpointId);
   const selectedRequestId = useUiStore((state) => state.selectedRequestId);
   const setSelectedRequestId = useUiStore((state) => state.setSelectedRequestId);
+  const streamMethodFilter = useUiStore((state) => state.streamMethodFilter);
+  const streamStatusFilter = useUiStore((state) => state.streamStatusFilter);
+  const streamSearchInput = useUiStore((state) => state.streamSearchInput);
 
-  const requestsQuery = useEndpointRequestsQuery(selectedEndpointId);
+  const [debouncedSearch, setDebouncedSearch] = React.useState(streamSearchInput);
+  React.useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setDebouncedSearch(streamSearchInput);
+    }, 300);
+    return () => window.clearTimeout(timer);
+  }, [streamSearchInput]);
+
+  const filters = React.useMemo<RequestStreamFilters>(() => {
+    const next: RequestStreamFilters = {};
+    if (streamMethodFilter !== 'ALL') {
+      next.method = streamMethodFilter;
+    }
+    if (streamStatusFilter !== 'ALL') {
+      const parsed = Number(streamStatusFilter);
+      if (Number.isInteger(parsed)) {
+        next.status = parsed;
+      }
+    }
+    const trimmed = debouncedSearch.trim();
+    if (trimmed.length > 0) {
+      if (isJsonbQueryExpression(trimmed)) {
+        next.jsonQuery = trimmed;
+      } else {
+        next.q = trimmed;
+      }
+    }
+    return next;
+  }, [debouncedSearch, streamMethodFilter, streamStatusFilter]);
+
+  const requestsQuery = useEndpointRequestsQuery(selectedEndpointId, filters);
   const items: readonly CapturedRequestSummaryDto[] = React.useMemo(
     () => requestsQuery.data?.items ?? [],
     [requestsQuery.data?.items],
   );
 
   const parentRef = React.useRef<HTMLDivElement | null>(null);
+  const searchInputRef = React.useRef<HTMLInputElement | null>(null);
 
   const virtualizer = useVirtualizer({
     count: items.length,
@@ -64,34 +94,32 @@ export function LiveStreamPane({ freshRequestIds, onRequestSelect }: LiveStreamP
     }
   }, [items, selectedRequestId, setSelectedRequestId]);
 
-  // Keyboard navigation: J / ArrowDown (next), K / ArrowUp (previous)
-  React.useEffect(() => {
-    if (items.length === 0) return;
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (isEditableTarget(event.target)) return;
-      if (event.metaKey || event.ctrlKey || event.altKey) return;
-
-      const isNext = event.key === 'j' || event.key === 'J' || event.key === 'ArrowDown';
-      const isPrev = event.key === 'k' || event.key === 'K' || event.key === 'ArrowUp';
-      if (!isNext && !isPrev) return;
-
-      event.preventDefault();
+  const selectByOffset = React.useCallback(
+    (delta: 1 | -1) => {
+      if (items.length === 0) return;
       const currentIndex = items.findIndex((item) => item.id === selectedRequestId);
-      const nextIndex = isNext
-        ? Math.min(items.length - 1, currentIndex === -1 ? 0 : currentIndex + 1)
-        : Math.max(0, currentIndex === -1 ? 0 : currentIndex - 1);
+      const nextIndex =
+        delta === 1
+          ? Math.min(items.length - 1, currentIndex === -1 ? 0 : currentIndex + 1)
+          : Math.max(0, currentIndex === -1 ? 0 : currentIndex - 1);
 
       const targetItem = items[nextIndex];
       if (targetItem) {
         setSelectedRequestId(targetItem.id);
         virtualizer.scrollToIndex(nextIndex, { align: 'auto' });
       }
-    };
+    },
+    [items, selectedRequestId, setSelectedRequestId, virtualizer],
+  );
 
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [items, selectedRequestId, setSelectedRequestId, virtualizer]);
+  useKeyboardShortcuts({
+    onNextRequest: () => selectByOffset(1),
+    onPrevRequest: () => selectByOffset(-1),
+    onFocusSearch: () => {
+      searchInputRef.current?.focus();
+      searchInputRef.current?.select();
+    },
+  });
 
   return (
     <div className="flex h-full flex-col bg-canvas">
@@ -110,6 +138,13 @@ export function LiveStreamPane({ freshRequestIds, onRequestSelect }: LiveStreamP
           J / K
         </span>
       </div>
+
+      {selectedEndpointId ? (
+        <StreamSearchBar
+          searchInputRef={searchInputRef}
+          isQueryError={requestsQuery.isError}
+        />
+      ) : null}
 
       {!selectedEndpointId ? (
         <div className="flex flex-1 flex-col items-center justify-center gap-2 p-6 text-center">
