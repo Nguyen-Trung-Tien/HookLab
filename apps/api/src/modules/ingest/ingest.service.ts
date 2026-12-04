@@ -7,6 +7,7 @@ import { MockRulesService } from '../mock-rules/mock-rules.service';
 import { RequestsRepository } from '../requests/requests.repository';
 import { RequestsService } from '../requests/requests.service';
 import { SseHubService } from '../sse/sse-hub.service';
+import { safeParseJson } from './safe-json-parser';
 
 const MAX_BODY_BYTES = 1_048_576;
 const MAX_MOCK_DELAY_MS = 10_000;
@@ -69,7 +70,7 @@ export class IngestService {
       );
     }
 
-    const bodyJson = this.safeParseJson(input.bodyRaw);
+    const bodyJson = safeParseJson(input.bodyRaw);
     const pathWithoutQuery = input.fullUrl.split('?')[0] ?? `/m/${input.slug}`;
     const subPath = this.extractSubPath(pathWithoutQuery, input.slug);
 
@@ -128,17 +129,6 @@ export class IngestService {
         requestId: saved.id,
       },
     };
-  }
-
-  private safeParseJson(raw: string | null): unknown | null {
-    if (raw === null || raw.trim().length === 0) {
-      return null;
-    }
-    try {
-      return JSON.parse(raw) as unknown;
-    } catch {
-      return null;
-    }
   }
 
   private extractSubPath(fullPath: string, slug: string): string {

@@ -96,4 +96,18 @@ export class RequestsRepository {
       .delete(capturedRequests)
       .where(eq(capturedRequests.endpointId, endpointId));
   }
+
+  async deleteExpiredBatch(limit = 1000): Promise<number> {
+    const result = await this.db.execute(sql`
+      WITH expired AS (
+        SELECT id
+        FROM captured_requests
+        WHERE expires_at < NOW()
+        LIMIT ${limit}
+      )
+      DELETE FROM captured_requests
+      WHERE id IN (SELECT id FROM expired)
+    `);
+    return result.rowCount ?? 0;
+  }
 }

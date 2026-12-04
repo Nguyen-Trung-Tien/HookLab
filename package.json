@@ -12,6 +12,7 @@
     "build": "turbo build",
     "typecheck": "turbo typecheck",
     "lint": "turbo lint",
+    "test": "turbo test",
     "format": "prettier --write \"**/*.{ts,tsx,js,mjs,cjs,json,md}\"",
     "db:generate": "pnpm --filter @hooklab/api db:generate",
     "db:migrate": "pnpm --filter @hooklab/api db:migrate",

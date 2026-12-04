@@ -139,12 +139,7 @@ export class MockRulesService {
       }
 
       if (rule.matchPath && rule.matchPath.trim().length > 0) {
-        const normalizedRulePath = this.normalizePath(rule.matchPath);
-        if (
-          normalizedRulePath !== '/' &&
-          normalizedSubPath !== normalizedRulePath &&
-          !normalizedSubPath.startsWith(`${normalizedRulePath}/`)
-        ) {
+        if (!this.matchesPath(rule.matchPath, normalizedSubPath)) {
           continue;
         }
       }
@@ -157,6 +152,34 @@ export class MockRulesService {
     }
 
     return null;
+  }
+
+  private matchesPath(rulePath: string, normalizedSubPath: string): boolean {
+    const trimmed = rulePath.trim();
+    if (trimmed === '*' || trimmed === '/*') {
+      return true;
+    }
+
+    if (trimmed.endsWith('/*')) {
+      const base = this.normalizePath(trimmed.slice(0, -2));
+      return (
+        base === '/' ||
+        normalizedSubPath === base ||
+        normalizedSubPath.startsWith(`${base}/`)
+      );
+    }
+
+    if (trimmed.endsWith('*')) {
+      const prefix = this.normalizePath(trimmed.slice(0, -1));
+      return prefix === '/' || normalizedSubPath.startsWith(prefix);
+    }
+
+    const normalizedRulePath = this.normalizePath(trimmed);
+    return (
+      normalizedRulePath === '/' ||
+      normalizedSubPath === normalizedRulePath ||
+      normalizedSubPath.startsWith(`${normalizedRulePath}/`)
+    );
   }
 
   private normalizePath(rawPath: string): string {

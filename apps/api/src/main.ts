@@ -16,6 +16,7 @@ const MAX_BODY_BYTES = 1_048_576; // 1MB
 async function bootstrap(): Promise<void> {
   const adapter = new FastifyAdapter({
     bodyLimit: MAX_BODY_BYTES,
+    trustProxy: true,
   });
 
   const fastify = adapter.getInstance();

@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
+import { ScheduleModule } from '@nestjs/schedule';
 import { ThrottlerModule } from '@nestjs/throttler';
 import { DemoAuthGuard } from './common/guards/demo-auth.guard';
 import { RolesGuard } from './common/guards/roles.guard';
@@ -15,6 +16,7 @@ import { SseModule } from './modules/sse/sse.module';
 
 @Module({
   imports: [
+    ScheduleModule.forRoot(),
     ThrottlerModule.forRoot([{ ttl: 60_000, limit: 120 }]),
     DatabaseModule,
     HealthModule,
