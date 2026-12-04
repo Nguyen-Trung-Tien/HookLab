@@ -52,6 +52,10 @@
       "noEndpoint": "Chọn một endpoint để theo dõi request gửi đến.",
       "emptyTitle": "Đang chờ lưu lượng webhook",
       "emptyHint": "Gửi request tới URL của endpoint để xem dữ liệu real-time.",
+      "emptyFilteredTitle": "Không có request khớp bộ lọc",
+      "emptyFilteredHint": "Hãy thử xóa hoặc thay đổi từ khóa tìm kiếm và bộ lọc.",
+      "quickTestLabel": "Test nhanh (5 giây)",
+      "copyQuickTest": "Chép cURL",
       "loadError": "Không thể tải danh sách request.",
       "filters": {
         "searchPlaceholder": "Tìm text hoặc key.path=val / {...}",
@@ -205,5 +209,10 @@
     "REPLAY_TARGET_ERROR": "Server đích không phản hồi hoặc quá thời gian chờ sau các lần thử lại.",
     "RATE_LIMIT_EXCEEDED": "Vượt quá giới hạn tần suất. Vui lòng thử lại sau.",
     "INTERNAL_ERROR": "Đã xảy ra lỗi không mong muốn. Vui lòng thử lại."
+  },
+  "errorBoundary": {
+    "title": "Đã xảy ra lỗi ở khung này",
+    "description": "Lỗi hiển thị cục bộ. Các khu vực khác vẫn hoạt động bình thường.",
+    "retry": "Tải lại khung"
   }
 }

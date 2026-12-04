@@ -4,7 +4,8 @@ const WebEnvSchema = z.object({
   NEXT_PUBLIC_API_URL: z
     .string()
     .url('NEXT_PUBLIC_API_URL must be a valid URL')
-    .default('http://localhost:3001'),
+    .default('http://localhost:3001')
+    .transform((url) => url.replace(/\/+$/, '')),
 });
 
 const parsed = WebEnvSchema.safeParse({

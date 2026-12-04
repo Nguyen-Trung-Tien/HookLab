@@ -11,6 +11,7 @@ import {
 import { MethodBadge } from '@/components/shared/method-badge';
 import { StatusBadge } from '@/components/shared/status-badge';
 import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
 import { MockRuleFormDialog } from '@/features/mock-rules/components/mock-rule-form-dialog';
 import {
   useDeleteMockRuleMutation,
@@ -100,9 +101,19 @@ export function MockRulesPane() {
 
       <div className="min-h-0 flex-1 overflow-y-auto p-4">
         {rulesQuery.isLoading ? (
-          <div className="space-y-2.5">
+          <div className="space-y-2.5" aria-busy="true">
             {Array.from({ length: 3 }).map((_, idx) => (
-              <div key={idx} className="h-20 animate-pulse rounded-md bg-surface" />
+              <div
+                key={idx}
+                className="space-y-2 rounded-md border border-border-subtle bg-surface p-3"
+              >
+                <div className="flex items-center gap-2">
+                  <Skeleton className="h-4 w-8" />
+                  <Skeleton className="h-4 w-36" />
+                  <Skeleton className="h-4 w-10" />
+                </div>
+                <Skeleton className="h-3 w-48" />
+              </div>
             ))}
           </div>
         ) : rulesQuery.isError ? (

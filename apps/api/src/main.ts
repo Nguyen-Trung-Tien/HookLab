@@ -1,5 +1,5 @@
 import 'reflect-metadata';
-import { RequestMethod } from '@nestjs/common';
+import { Logger, RequestMethod } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { FastifyAdapter, NestFastifyApplication } from '@nestjs/platform-fastify';
 import type { FastifyRequest } from 'fastify';
@@ -70,15 +70,32 @@ async function bootstrap(): Promise<void> {
   });
   app.useGlobalFilters(new GlobalHttpExceptionFilter());
 
+  const allowedOrigins = env.ALLOWED_ORIGINS.split(',')
+    .map((origin) => origin.trim())
+    .filter(Boolean);
+
   app.enableCors({
-    origin: env.CORS_ORIGIN.split(',').map((o) => o.trim()),
+    origin: (origin, callback) => {
+      if (!origin) {
+        callback(null, true);
+        return;
+      }
+      if (allowedOrigins.includes('*') || allowedOrigins.includes(origin)) {
+        callback(null, true);
+        return;
+      }
+      callback(new Error(`Origin ${origin} is not allowed by CORS`), false);
+    },
     credentials: true,
     allowedHeaders: ['Content-Type', 'Authorization', 'x-demo-role', 'x-workspace-id'],
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
   });
 
+  app.enableShutdownHooks();
+
   await app.listen(env.PORT, '0.0.0.0');
-  console.log(`🚀 HookLab API listening on http://localhost:${env.PORT}/api`);
+  const logger = new Logger('Bootstrap');
+  logger.log(`HookLab API listening on http://0.0.0.0:${env.PORT}/api`);
 }
 
 bootstrap().catch((err: unknown) => {

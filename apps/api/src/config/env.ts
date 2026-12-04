@@ -11,7 +11,7 @@ const EnvSchema = z.object({
       (val) => val.startsWith('postgres://') || val.startsWith('postgresql://'),
       'DATABASE_URL must be a valid PostgreSQL connection string',
     ),
-  CORS_ORIGIN: z.string().min(1).default('http://localhost:3000'),
+  ALLOWED_ORIGINS: z.string().min(1).default('http://localhost:3000'),
   ALLOW_LOCAL_REPLAY: z
     .string()
     .transform((v) => v === 'true')
@@ -22,7 +22,10 @@ const EnvSchema = z.object({
 export type AppEnv = z.infer<typeof EnvSchema>;
 
 export function validateEnv(): AppEnv {
-  const parsed = EnvSchema.safeParse(process.env);
+  const parsed = EnvSchema.safeParse({
+    ...process.env,
+    ALLOWED_ORIGINS: process.env.ALLOWED_ORIGINS ?? process.env.CORS_ORIGIN,
+  });
   if (!parsed.success) {
     console.error('❌ Invalid environment variables in apps/api:');
     for (const issue of parsed.error.issues) {

@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import { hasPermission, PERMISSION_ACTIONS } from '@hooklab/shared';
 import { CopyButton } from '@/components/shared/copy-button';
 import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
 import { webEnv } from '@/config/env';
 import { CreateEndpointDialog } from '@/features/endpoints/components/create-endpoint-dialog';
 import { useEndpointsQuery } from '@/features/endpoints/hooks/use-endpoints';
@@ -79,10 +80,19 @@ export function EndpointSidebar({ onSelectEndpoint }: EndpointSidebarProps) {
 
       <div className="flex-1 overflow-y-auto p-2">
         {endpointsQuery.isLoading ? (
-          <div className="space-y-1.5 p-1">
-            <div className="h-12 animate-pulse rounded-md bg-elevated" />
-            <div className="h-12 animate-pulse rounded-md bg-elevated" />
-            <div className="h-12 animate-pulse rounded-md bg-elevated" />
+          <div className="space-y-1.5 p-1" aria-busy="true">
+            {Array.from({ length: 4 }).map((_, idx) => (
+              <div
+                key={idx}
+                className="flex flex-col gap-1.5 rounded-md border border-border-subtle/50 bg-elevated/30 px-2.5 py-2"
+              >
+                <div className="flex items-center gap-2">
+                  <Skeleton className="h-2 w-2 rounded-full" />
+                  <Skeleton className="h-3.5 w-28" />
+                </div>
+                <Skeleton className="h-3 w-36" />
+              </div>
+            ))}
           </div>
         ) : endpointsQuery.isError ? (
           <div className="rounded-md border border-status-error/30 bg-status-error/10 p-3 text-xs text-status-error">

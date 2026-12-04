@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: hooklab-api
+    runtime: docker
+    dockerfilePath: ./apps/api/Dockerfile
+    dockerContext: .
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: '3001'
+      - key: DATABASE_URL
+        sync: false
+      - key: ALLOWED_ORIGINS
+        sync: false
+      - key: ALLOW_LOCAL_REPLAY
+        value: 'false'
+      - key: RETENTION_DAYS
+        value: '7'

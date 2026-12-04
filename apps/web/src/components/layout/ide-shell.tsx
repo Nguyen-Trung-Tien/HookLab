@@ -4,6 +4,7 @@ import * as React from 'react';
 import { useTranslations } from 'next-intl';
 import { hasPermission, PERMISSION_ACTIONS } from '@hooklab/shared';
 import { Topbar } from '@/components/layout/topbar';
+import { PaneErrorBoundary } from '@/components/shared/pane-error-boundary';
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
 import { EndpointSidebar } from '@/features/endpoints/components/endpoint-sidebar';
 import { LiveStreamPane } from '@/features/inspector/components/live-stream-pane';
@@ -99,20 +100,29 @@ export function IdeShell() {
       <div className="flex min-h-0 flex-1 overflow-hidden">
         {/* Desktop Left Sidebar */}
         <aside className="hidden w-60 shrink-0 flex-col border-r border-border-subtle bg-surface lg:flex">
-          <EndpointSidebar />
+          <PaneErrorBoundary paneLabel={t('sidebar.title')}>
+            <EndpointSidebar />
+          </PaneErrorBoundary>
         </aside>
 
         {/* Middle Live Stream */}
         <section className="flex w-full shrink-0 flex-col border-r border-border-subtle bg-canvas md:w-80 xl:w-96">
-          <LiveStreamPane
-            freshRequestIds={freshRequestIds}
-            onRequestSelect={() => setInspectorOpen(true)}
-          />
+          <PaneErrorBoundary paneLabel={t('stream.title')} resetKey={selectedEndpointId}>
+            <LiveStreamPane
+              freshRequestIds={freshRequestIds}
+              onRequestSelect={() => setInspectorOpen(true)}
+            />
+          </PaneErrorBoundary>
         </section>
 
         {/* Desktop/Tablet Right Inspector / Mock Rules */}
         <main className="hidden min-w-0 flex-1 flex-col bg-canvas md:flex">
-          <RightPaneContent />
+          <PaneErrorBoundary
+            paneLabel={t('inspector.title')}
+            resetKey={`${selectedEndpointId ?? ''}:${selectedRequestId ?? ''}`}
+          >
+            <RightPaneContent />
+          </PaneErrorBoundary>
         </main>
       </div>
 
@@ -120,7 +130,9 @@ export function IdeShell() {
       <Sheet open={isSidebarOpen} onOpenChange={setSidebarOpen}>
         <SheetContent side="left" className="w-72 p-0 lg:hidden">
           <SheetTitle className="sr-only">{t('sidebar.title')}</SheetTitle>
-          <EndpointSidebar onSelectEndpoint={() => setSidebarOpen(false)} />
+          <PaneErrorBoundary paneLabel={t('sidebar.title')}>
+            <EndpointSidebar onSelectEndpoint={() => setSidebarOpen(false)} />
+          </PaneErrorBoundary>
         </SheetContent>
       </Sheet>
 
@@ -128,7 +140,12 @@ export function IdeShell() {
       <Sheet open={isInspectorOpen} onOpenChange={setInspectorOpen}>
         <SheetContent side="right" className="w-full max-w-full p-0 sm:max-w-lg md:hidden">
           <SheetTitle className="sr-only">{t('inspector.title')}</SheetTitle>
-          <RightPaneContent />
+          <PaneErrorBoundary
+            paneLabel={t('inspector.title')}
+            resetKey={`${selectedEndpointId ?? ''}:${selectedRequestId ?? ''}`}
+          >
+            <RightPaneContent />
+          </PaneErrorBoundary>
         </SheetContent>
       </Sheet>
 

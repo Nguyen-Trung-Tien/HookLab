@@ -15,6 +15,7 @@ import { MethodBadge } from '@/components/shared/method-badge';
 import { RelativeTime } from '@/components/shared/relative-time';
 import { StatusBadge } from '@/components/shared/status-badge';
 import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
 import { webEnv } from '@/config/env';
 import { JsonDiffViewer } from '@/features/inspector/components/json-diff-viewer';
 import { useRequestDetailQuery } from '@/features/inspector/hooks/use-requests';
@@ -138,13 +139,36 @@ export function RequestInspectorPane() {
 
   if (detailQuery.isLoading) {
     return (
-      <div className="flex h-full flex-col bg-canvas">
-        <div className="flex h-10 shrink-0 items-center border-b border-border-subtle px-4">
-          <div className="h-4 w-48 animate-pulse rounded bg-elevated" />
+      <div className="flex h-full flex-col bg-canvas" aria-busy="true">
+        <div className="flex h-10 shrink-0 items-center justify-between border-b border-border-subtle px-4">
+          <div className="flex items-center gap-2">
+            <Skeleton className="h-4 w-12" />
+            <Skeleton className="h-4 w-44" />
+          </div>
+          <div className="flex items-center gap-2">
+            <Skeleton className="h-7 w-20" />
+            <Skeleton className="h-7 w-24" />
+          </div>
         </div>
-        <div className="space-y-3 p-4">
-          <div className="h-24 animate-pulse rounded-md bg-surface" />
-          <div className="h-48 animate-pulse rounded-md bg-surface" />
+        <div className="flex h-10 shrink-0 items-center gap-4 border-b border-border-subtle px-4">
+          <Skeleton className="h-4 w-16" />
+          <Skeleton className="h-4 w-16" />
+          <Skeleton className="h-4 w-12" />
+          <Skeleton className="h-4 w-10" />
+        </div>
+        <div className="space-y-4 p-4">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+            {Array.from({ length: 6 }).map((_, idx) => (
+              <div
+                key={idx}
+                className="space-y-2 rounded-md border border-border-subtle bg-surface p-3"
+              >
+                <Skeleton className="h-3 w-20" />
+                <Skeleton className="h-4 w-24" />
+              </div>
+            ))}
+          </div>
+          <Skeleton className="h-48 w-full rounded-md" />
         </div>
       </div>
     );

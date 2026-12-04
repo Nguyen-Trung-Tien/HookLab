@@ -6,9 +6,14 @@ import { Activity } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type { CapturedRequestSummaryDto } from '@hooklab/shared';
 import { MotionItem } from '@/components/motion/motion-item';
+import { CopyButton } from '@/components/shared/copy-button';
 import { MethodBadge } from '@/components/shared/method-badge';
 import { RelativeTime } from '@/components/shared/relative-time';
 import { StatusBadge } from '@/components/shared/status-badge';
+import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
+import { webEnv } from '@/config/env';
+import { useEndpointsQuery } from '@/features/endpoints/hooks/use-endpoints';
 import {
   isJsonbQueryExpression,
   StreamSearchBar,
@@ -39,6 +44,13 @@ export function LiveStreamPane({ freshRequestIds, onRequestSelect }: LiveStreamP
   const streamMethodFilter = useUiStore((state) => state.streamMethodFilter);
   const streamStatusFilter = useUiStore((state) => state.streamStatusFilter);
   const streamSearchInput = useUiStore((state) => state.streamSearchInput);
+  const resetStreamFilters = useUiStore((state) => state.resetStreamFilters);
+
+  const endpointsQuery = useEndpointsQuery();
+  const activeEndpoint = React.useMemo(
+    () => endpointsQuery.data?.find((ep) => ep.id === selectedEndpointId) ?? null,
+    [endpointsQuery.data, selectedEndpointId],
+  );
 
   const [debouncedSearch, setDebouncedSearch] = React.useState(streamSearchInput);
   React.useEffect(() => {
@@ -121,6 +133,17 @@ export function LiveStreamPane({ freshRequestIds, onRequestSelect }: LiveStreamP
     },
   });
 
+  const hasActiveFilters =
+    streamMethodFilter !== 'ALL' ||
+    streamStatusFilter !== 'ALL' ||
+    debouncedSearch.trim().length > 0;
+
+  const sampleCurl = React.useMemo(() => {
+    const slug = activeEndpoint?.slug ?? 'your-endpoint';
+    const targetUrl = `${webEnv.NEXT_PUBLIC_API_URL}/m/${slug}/webhook`;
+    return `curl -X POST '${targetUrl}' \\\n  -H 'Content-Type: application/json' \\\n  -d '{"event":"payment.succeeded","amount":5000}'`;
+  }, [activeEndpoint?.slug]);
+
   return (
     <div className="flex h-full flex-col bg-canvas">
       <div className="flex h-10 shrink-0 items-center justify-between border-b border-border-subtle px-3">
@@ -152,9 +175,21 @@ export function LiveStreamPane({ freshRequestIds, onRequestSelect }: LiveStreamP
           <p className="text-xs text-text-secondary">{t('noEndpoint')}</p>
         </div>
       ) : requestsQuery.isLoading ? (
-        <div className="space-y-2 p-3">
-          {Array.from({ length: 5 }).map((_, idx) => (
-            <div key={idx} className="h-14 animate-pulse rounded-md bg-surface" />
+        <div className="divide-y divide-border-subtle" aria-busy="true">
+          {Array.from({ length: 6 }).map((_, idx) => (
+            <div key={idx} className="flex flex-col gap-2 px-3 py-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <Skeleton className="h-4 w-11 rounded" />
+                  <Skeleton className="h-3.5 w-32" />
+                </div>
+                <Skeleton className="h-4 w-10 rounded" />
+              </div>
+              <div className="flex items-center justify-between">
+                <Skeleton className="h-3 w-20" />
+                <Skeleton className="h-3 w-12" />
+              </div>
+            </div>
           ))}
         </div>
       ) : requestsQuery.isError ? (
@@ -162,10 +197,39 @@ export function LiveStreamPane({ freshRequestIds, onRequestSelect }: LiveStreamP
           {t('loadError')}
         </div>
       ) : items.length === 0 ? (
-        <div className="flex flex-1 flex-col items-center justify-center gap-2 p-6 text-center">
+        <div className="flex flex-1 flex-col items-center justify-center gap-3 p-5 text-center">
           <Activity className="h-5 w-5 text-text-secondary/50" />
-          <p className="text-xs font-medium text-text-primary">{t('emptyTitle')}</p>
-          <p className="max-w-[220px] text-[11px] text-text-secondary">{t('emptyHint')}</p>
+          <div className="space-y-1">
+            <p className="text-xs font-medium text-text-primary">
+              {hasActiveFilters ? t('emptyFilteredTitle') : t('emptyTitle')}
+            </p>
+            <p className="max-w-[240px] text-[11px] text-text-secondary">
+              {hasActiveFilters ? t('emptyFilteredHint') : t('emptyHint')}
+            </p>
+          </div>
+          {hasActiveFilters ? (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={resetStreamFilters}
+              className="h-7 border-border-subtle bg-surface text-xs"
+            >
+              {t('filters.clearAll')}
+            </Button>
+          ) : (
+            <div className="w-full max-w-[280px] rounded-md border border-border-subtle bg-surface text-left">
+              <div className="flex items-center justify-between border-b border-border-subtle px-2.5 py-1.5">
+                <span className="font-mono text-[10px] font-medium text-text-secondary">
+                  {t('quickTestLabel')}
+                </span>
+                <CopyButton value={sampleCurl} label={t('copyQuickTest')} size="sm" />
+              </div>
+              <pre className="overflow-x-auto p-2.5 font-mono text-[10px] leading-relaxed text-text-primary">
+                {sampleCurl}
+              </pre>
+            </div>
+          )}
         </div>
       ) : (
         <div ref={parentRef} className="flex-1 overflow-y-auto">

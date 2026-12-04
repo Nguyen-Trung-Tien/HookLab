@@ -1,39 +1,116 @@
 # HookLab
 
-**HookLab** là nền tảng **Webhook Inspector & API Mock Sandbox** chuẩn Production (V2), cho phép developer tạo các HTTP endpoint giả lập trong vài giây, quan sát request đến theo thời gian thực qua Server-Sent Events (SSE), cấu hình Dynamic Mock Rules theo độ ưu tiên, và thực hiện Replay/Forward request an toàn với cơ chế chống SSRF và Exponential Backoff.
+**HookLab** is a production-ready **Webhook Inspector & API Mock Sandbox** built as a `pnpm` + `Turborepo` monorepo. Create isolated webhook endpoints in seconds, inspect incoming HTTP traffic in real time over Server-Sent Events (SSE), configure dynamic mock rules with artificial latency, deep-search JSONB payloads, compare request diffs, and replay requests safely with SSRF protection.
 
 ---
 
-## Tech Stack (LTS)
+## Architecture
 
-- **Monorepo:** `pnpm` + `Turborepo` (`apps/api`, `apps/web`, `packages/shared`)
-- **Shared Contract (`@hooklab/shared`):** TypeScript 5.x + Zod + `tsup` (dual-build `cjs` + `esm` + `.d.ts`)
-- **Backend (`apps/api`):** NestJS 11 (Fastify Adapter), PostgreSQL 16+, Drizzle ORM, `@nestjs/throttler`, `lru-cache`, `RxJS`
-- **Frontend (`apps/web`):** Next.js 15/16 (App Router), React 19, Tailwind CSS v4, `shadcn/ui` (Radix), TanStack Query v5, `@tanstack/react-virtual`, Zustand, CodeMirror 6, `motion`, `lucide-react`, `next-intl` (`vi` / `en`)
+```text
+hooklab/
+├── apps/
+│   ├── api/          # NestJS 11 (Fastify) · Drizzle ORM · PostgreSQL · SSE Hub · SSRF Replay
+│   └── web/          # Next.js 15 (App Router) · React 19 · Tailwind v4 · TanStack Query & Virtual
+├── packages/
+│   └── shared/       # @hooklab/shared · Zod schemas, Error Codes, RBAC matrix (tsup dual-build)
+├── docker-compose.yml
+└── render.yaml
+```
+
+### Key Features
+
+- **Wildcard Webhook Ingest (`ALL /m/:slug` & `/m/:slug/*`):** Preserves raw payloads (`<= 1MB`, `413 PAYLOAD_TOO_LARGE` above limit) even on malformed JSON, rate-limited at `120 req/min/IP`.
+- **Real-Time Live Stream (SSE):** RxJS `SseHubService` with `15s` heartbeats, `Last-Event-ID` ring buffer (`50` events), and `@tanstack/react-virtual` UI (`200`-item ring buffer, `60fps` burst handling).
+- **Dynamic Mock Rules:** Priority-ordered matching (`method` + `path` pattern) with `lru-cache` (`60s` TTL, instant invalidation) and configurable `delay_ms` (`0–10000ms`).
+- **Deep Search JSONB & Diff:** Cursor-based pagination, Partial GIN Index queries (`key.path=val` or JSON object), and side-by-side / inline JSON Diff.
+- **SSRF-Safe Replay Engine:** DNS lookup blocking loopback, RFC1918 private, link-local/metadata (`169.254.0.0/16`), CGNAT, and ULA ranges; `redirect: 'manual'`; exponential backoff retries (`1s -> 2s -> 4s`).
+- **IDE Workspace UI:** `h-dvh` 3-pane layout with per-pane `ErrorBoundary`, keyboard shortcuts (`J`/`K`, `R`, `/`, `Esc`), Dark/Light theme, RBAC role switcher (`OWNER`/`EDITOR`/`VIEWER`), and `vi`/`en` i18n (`next-intl`).
+- **Automated Retention:** Hourly cron job deleting expired requests (`RETENTION_DAYS`, default `7`) in `5000`-row batches.
 
 ---
 
-## Cấu trúc Tài liệu (`docs/`)
+## Quick Start (Local)
 
-| Tài liệu | Mô tả |
-| --- | --- |
-| [PRD.md](./docs/PRD.md) | Mục tiêu sản phẩm, Personas, Ma trận RBAC, Quick Switch Role (v1), Functional & Non-Functional Requirements |
-| [ARCHITECTURE.md](./docs/ARCHITECTURE.md) | Kiến trúc Monorepo, BE 3 lớp, FE 3 loại State, 3 sơ đồ luồng cốt lõi & Checklist 7 lỗi ngầm |
-| [DB_SCHEMA.md](./docs/DB_SCHEMA.md) | ERD & đặc tả 7 bảng PostgreSQL (Drizzle ORM), chiến lược Indexing, Transaction & Seed data |
-| [API_CONTRACT.md](./docs/API_CONTRACT.md) | REST API Endpoints, Wildcard Ingest `/m/:slug/*`, SSE Stream, Global Error Format & Error Codes |
-| [DESIGN_SYSTEM.md](./docs/DESIGN_SYSTEM.md) | Modern Technical Minimalism (Dark-first), IDE Layout `h-dvh`, Keyboard Shortcuts, Motion & i18n |
-| [IMPLEMENTATION_PLAN.md](./docs/IMPLEMENTATION_PLAN.md) | Lộ trình triển khai 4 Phases theo Vertical Slice & Quality Gate bắt buộc |
+### Prerequisites
+- Node.js `>= 20`
+- `pnpm >= 9`
+- Docker (for local PostgreSQL 16)
+
+### 1. Start PostgreSQL & Install Dependencies
+
+```bash
+docker compose up -d
+pnpm install
+```
+
+### 2. Configure Environment Variables
+
+Copy the example environment files:
+
+```bash
+cp apps/api/.env.example apps/api/.env
+cp apps/web/.env.example apps/web/.env.local
+```
+
+### 3. Run Migrations, Seed & Start Dev Servers
+
+```bash
+pnpm db:migrate
+pnpm db:seed
+pnpm dev
+```
+
+- **Web IDE:** `http://localhost:3000`
+- **API Base:** `http://localhost:3001/api` (`GET /api/health`)
+
+### 4. Quick Test (5 seconds)
+
+Send a webhook to the seeded endpoint (or any slug you create in the UI):
+
+```bash
+curl -X POST 'http://localhost:3001/m/stripe-webhooks/charge' \
+  -H 'Content-Type: application/json' \
+  -d '{"event":"payment.succeeded","amount":5000}'
+```
 
 ---
 
-## AI Agent Governance (`.agents/`)
+## Production Deployment
 
-- **Rules (`.agents/rules/`):**
-  - [`00-architecture.md`](./.agents/rules/00-architecture.md)
-  - [`01-clean-code.md`](./.agents/rules/01-clean-code.md)
-  - [`02-security-perf.md`](./.agents/rules/02-security-perf.md)
-- **Skills (`.agents/skills/`):**
-  - `hooklab-shared-contract` — Dual-build `tsup`, Zod schemas, Error Codes, RBAC
-  - `hooklab-nest-drizzle` — NestJS 11 Fastify 3 lớp, Drizzle transactions, Cursor pagination, Partial GIN index
-  - `hooklab-sse-replay-security` — SSE Hub + Heartbeat 15s + `finalize()`, SSRF DNS Guard, Retry
-  - `hooklab-next-ide-ui` — IDE layout `h-dvh`, `@tanstack/react-virtual` + Ring Buffer 200, Motion, `next-intl`
+### 1. Database — Neon (PostgreSQL)
+1. Create a Neon project and copy the pooled/direct connection string (`?sslmode=require`).
+2. Run migrations from your local machine or CI against Neon:
+   ```bash
+   DATABASE_URL="postgresql://..." pnpm db:migrate
+   ```
+
+### 2. Backend API — Render (`apps/api`)
+Deploy via `render.yaml` (Docker runtime using `apps/api/Dockerfile` with `turbo prune` + `pnpm deploy`) and configure:
+
+| Variable | Example / Value | Description |
+| --- | --- | --- |
+| `NODE_ENV` | `production` | Runtime environment |
+| `PORT` | `3001` | API listening port |
+| `DATABASE_URL` | `postgresql://...?sslmode=require` | Neon PostgreSQL connection string |
+| `ALLOWED_ORIGINS` | `https://your-app.vercel.app` | Comma-separated allowed CORS origins |
+| `ALLOW_LOCAL_REPLAY` | `false` | Keep `false` in production (enforces SSRF blocklist) |
+| `RETENTION_DAYS` | `7` | Days before captured requests are purged |
+
+Health check path: `/api/health`.
+
+### 3. Frontend Web — Vercel (`apps/web`)
+1. Import the repository in Vercel and set **Root Directory** to `apps/web`.
+2. Add environment variable:
+
+| Variable | Example / Value | Description |
+| --- | --- | --- |
+| `NEXT_PUBLIC_API_URL` | `https://hooklab-api.onrender.com` | Public URL of the Render API (no trailing slash) |
+
+---
+
+## Quality Checks
+
+```bash
+pnpm typecheck && pnpm lint && pnpm build
+node .agents/skills/hooklab-next-ide-ui/scripts/check-i18n-keys.mjs
+```

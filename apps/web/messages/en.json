@@ -52,6 +52,10 @@
       "noEndpoint": "Select an endpoint to inspect incoming requests.",
       "emptyTitle": "Waiting for webhook traffic",
       "emptyHint": "Send a request to the endpoint URL to see it stream in real time.",
+      "emptyFilteredTitle": "No matching requests",
+      "emptyFilteredHint": "Try clearing or adjusting your search query and filters.",
+      "quickTestLabel": "Quick test (5s)",
+      "copyQuickTest": "Copy cURL",
       "loadError": "Failed to load captured requests.",
       "filters": {
         "searchPlaceholder": "Search text or key.path=val / {...}",
@@ -205,5 +209,10 @@
     "REPLAY_TARGET_ERROR": "Target server failed to respond or timed out after retries.",
     "RATE_LIMIT_EXCEEDED": "Rate limit exceeded. Please wait a moment and try again.",
     "INTERNAL_ERROR": "An unexpected error occurred. Please try again."
+  },
+  "errorBoundary": {
+    "title": "Something went wrong in this panel",
+    "description": "An unexpected rendering error occurred. Other panels remain active.",
+    "retry": "Reload panel"
   }
 }
